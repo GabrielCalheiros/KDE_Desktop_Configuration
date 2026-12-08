@@ -1,0 +1,25 @@
+#
+# ~/.bashrc
+#
+
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
+
+# Ensure ~/.local/bin is in PATH
+[[ ":$PATH:" != *":$HOME/.local/bin:"* ]] && export PATH="$HOME/.local/bin:$PATH"
+
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+PS1='[\u@\h \W]\$ '
+
+# --- Custom Aliases ---
+alias ls='exa --icons --group-directories-first'
+alias ll='exa -l --icons --group-directories-first'
+alias cat='bat'
+alias find='fd'
+alias grep='rg'
+alias du='dust'
+alias df='pydf'
+alias top='procs'
+alias ping='gping'
+alias tree='broot'
