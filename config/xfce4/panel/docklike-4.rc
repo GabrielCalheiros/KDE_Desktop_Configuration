@@ -1,0 +1,13 @@
+[user]
+indicatorStyle=0
+indicatorOrientation=1
+showPreviews=true
+noWindowsListIfSingle=false
+showWindowCount=false
+inactiveIndicatorStyle=5
+forceIconSize=true
+indicatorColor=rgb(104,201,255)
+inactiveColor=rgb(26,95,180)
+pinned=brave-browser;codium;thunar;xfce4-terminal;google-chrome;
+indicatorColorFromTheme=true
+iconSize=32

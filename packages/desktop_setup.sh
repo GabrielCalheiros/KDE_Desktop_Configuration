@@ -20,34 +20,32 @@ BLUE='\033[0;34m'
 BOLD='\033[1m'
 RESET='\033[0m'
 
+# --- Preflight ---------------------------------------------------------------
+if ! command -v yay >/dev/null 2>&1; then
+    echo -e "${RED}❌ 'yay' is not installed. Install yay before running this script.${RESET}" >&2
+    exit 1
+fi
+
 # --- Variables ---------------------------------------------------------------
 SCRIPT_DIR="$(dirname "$(realpath "$0")")"
 INSTALL_LOG="$SCRIPT_DIR/install.log"
 FAILED_LOG="$SCRIPT_DIR/failed.log"
-> "$INSTALL_LOG"
-> "$FAILED_LOG"
+: > "$INSTALL_LOG"
+: > "$FAILED_LOG"
 
 # --- Package Installer -------------------------------------------------------
 install_pkg() {
     local pkg="$1"
     echo -e "${BLUE}Installing:${RESET} $pkg ..."
 
-    # Capture both output and exit code properly
-    output_file=$(mktemp)
-    if yay -S --noconfirm --needed "$pkg" 2>&1 | tee -a "$INSTALL_LOG" | tee "$output_file"; then
-        # yay exited successfully — now check for “not found” messages
-        if grep -qiE "nenhum pacote|não encontrado|error|failed|not found" "$output_file"; then
-            echo -e "${RED}❌ Failed:${RESET} $pkg"
-            echo "$pkg" >> "$FAILED_LOG"
-        else
-            echo -e "${GREEN}✅ Installed:${RESET} $pkg"
-        fi
+    yay -S --noconfirm --needed "$pkg" 2>&1 | tee -a "$INSTALL_LOG"
+    local status=${PIPESTATUS[0]}
+    if [ "$status" -eq 0 ]; then
+        echo -e "${GREEN}✅ Installed:${RESET} $pkg"
     else
-        # yay command failed
         echo -e "${RED}❌ Failed:${RESET} $pkg"
         echo "$pkg" >> "$FAILED_LOG"
     fi
-    rm -f "$output_file"
 }
 
 # --- Category Installer ------------------------------------------------------
@@ -88,7 +86,6 @@ br_localization=(
     "mbrola-voices-br3                     # A Brazilian Portuguese male voice for the MBROLA synthesizer"
     "mbrola-voices-br4                     # A Brazilian Portoguese male voice for the MBROLA synthesizer"
     "gespeaker                             # A GTK+ frontend for espeak and mbrola to speech the read text"
-    "otf-londrina                          # Handwriting font inspired from the streets of Sao Paulo, Brazil"
     "correios-git                          # Golang client for some Brazilian Post Office (Correios) services"
     "serpro-signer                         # Assinador Digital SERPRO : Aplicativo para geração e validação de assinaturas no padrão ICP-BRASIL"
 )
@@ -112,6 +109,17 @@ media=(
     "cherrytree             # Notas hierárquicas com syntax highlight."
     "zim                    # Wiki desktop local."
 )
+
+#🎬 Studies ###################################################################################################################################
+studies=(
+    "xiphos                 # A Bible study tool for GTK3"
+    "bible-kjv              # King James Bible, Concordance, and Command-Line Viewer"
+    "kjv-apocrypha          # Read the Word of God from your terminal (now with apocrypha)"
+    
+
+
+)
+
 #🛠️ System Tools ############################################################################################################################
 system_tools=(
     "bleachbit                             # Bleachbit - System Cleaner"
@@ -121,7 +129,7 @@ system_tools=(
     "handbrake                             # HandBrake - Video Converter"
     "paru-bin                              # Paru - AUR Helper"
     "cups                                  # cups"
-    "hpipp                                 # hplip"
+    "hplip                                 # hplip"
     "system-config-printer                 # printer config"
     "plasma-x11-session                    # plasma x11 session"
     "kvantum                               # para aplicar temas"
@@ -199,6 +207,7 @@ office=(
 terminal_monitors=(
     "htop                                   # Htop - System Monitor"
     "bpytop                                 # Monitor de sistema moderno  (melhor UI que htop)."
+    "btop                                   # Monitor de sistema moderno  (melhor UI que htop)."
     "glances                                # Monitor de sistema completo (CPU, RAM, redes, discos)."
     "ncdu                                   # Análise de uso de disco via terminal."
     "nmap                                   # Port Scanner"
@@ -342,11 +351,12 @@ terminal_toys=(
    "globe-cli                              # Globe CLI - World Map"
    "oneko                                  # A cat that chases around your cursor"
    "tty-clock                              # Digital clock in ncurses"
-   "peaclock                               # A colourful binary clock for the terminal"
    "bb                                     # AA-lib demo (oldschool graphics)"
    "wttr.in                                # Curl-based weather display"
    "nyancat                                # Nyan Cat animation"
+   "terminal-rain-lightning                # terminal rain lightning"
 )
+
 #✏️ Editing #################################################################################################################################
 editors=(
    "tenacity                       # An easy-to-use multi-track audio editor and recorder, forked from Audacity"
@@ -596,9 +606,24 @@ fonts=(
    "ttf-nunito # Sans serif font with rounded tips by Vernon Adams"
 )
 
+#🖥️ XFCE & Replication Core ###################################################################################################################
+xfce_and_replication=(
+    "xfce4-whiskermenu-plugin              # Whisker Menu for XFCE"
+    "xfce4-docklike-plugin                 # Docklike Taskbar for XFCE"
+    "flat-remix-gtk                        # Active GTK theme (Flat-Remix-GTK-Grey-Darkest-Solid)"
+    "eza                                   # Modern ls replacement (used by comandos)"
+    "jq                                    # JSON processor (used by daily_verse)"
+    "boxes                                 # ASCII box framing (used by daily_verse)"
+    "umu-launcher                          # Unified Windows game/app launcher (used by run-hoi4, sketchup-2018)"
+    "cifs-utils                            # SMB/CIFS mounting (used by mount_batocera, mount_c/d/e)"
+    "ntfs-3g                               # NTFS mounting (used by mount_flashdrive)"
+)
+
 # ==================================================================
 #  Run Installations
 # ==================================================================
+
+# install_category xfce_and_replication "XFCE & Replication Core"
 
 # install_category dev "Development"
 install_category system_tools "System Tools"
@@ -632,41 +657,44 @@ echo -e "\033[1;32mBluetooth has been enabled.\033[0m"
 
 # --- Install extensions from vscode ------------------------------------------------
 echo -e "${BOLD}==================================================================${RESET}"
-echo -e "${YELLOW}Installing extensions from vscode...${RESET}"
+echo -e "${YELLOW}Installing extensions from VSCodium...${RESET}"
 echo -e "${BOLD}==================================================================${RESET}"
-codium --install-extension ms-python.python
-codium --install-extension Codeium.codeium
-codium --install-extension mikoz.autoflake-extension
-codium --install-extension cstrap.flask-snippets
-codium --install-extension wholroyd.jinja
-codium --install-extension ms-python.python
-codium --install-extension ms-python.debugpy
-codium --install-extension redhat.vscode-xml
-codium --install-extension DotJoshJohnson.xml
-codium --install-extension eamodio.gitlens
-codium --install-extension wix.vscode-import-cost
-codium --install-extension ms-python.isort
-codium --install-extension streetsidesoftware.code-spell-checker
-codium --install-extension streetsidesoftware.code-spell-checker-portuguese
-codium --install-extension streetsidesoftware.code-spell-checker-cspell-bundled-dictionaries
-codium --install-extension hediet.vscode-drawio
-codium --install-extension DavidAnson.vscode-markdownlint
-codium --install-extension GitHub.github-vscode-theme
-codium --install-extension GrapeCity.gc-excelviewer
-codium --install-extension hashicorp.terraform
-codium --install-extension hilleer.yaml-plus-json
-codium --install-extension jebbs.plantuml
-codium --install-extension jock.svg
-codium --install-extension johnpapa.vscode-peacock
-codium --install-extension mikestead.dotenv
-codium --install-extension redhat.vscode-yaml
+if command -v codium >/dev/null 2>&1; then
+    codium --install-extension ms-python.python
+    codium --install-extension Codeium.codeium
+    codium --install-extension mikoz.autoflake-extension
+    codium --install-extension cstrap.flask-snippets
+    codium --install-extension wholroyd.jinja
+    codium --install-extension ms-python.debugpy
+    codium --install-extension redhat.vscode-xml
+    codium --install-extension DotJoshJohnson.xml
+    codium --install-extension eamodio.gitlens
+    codium --install-extension wix.vscode-import-cost
+    codium --install-extension ms-python.isort
+    codium --install-extension streetsidesoftware.code-spell-checker
+    codium --install-extension streetsidesoftware.code-spell-checker-portuguese
+    codium --install-extension streetsidesoftware.code-spell-checker-cspell-bundled-dictionaries
+    codium --install-extension hediet.vscode-drawio
+    codium --install-extension DavidAnson.vscode-markdownlint
+    codium --install-extension GitHub.github-vscode-theme
+    codium --install-extension GrapeCity.gc-excelviewer
+    codium --install-extension hashicorp.terraform
+    codium --install-extension hilleer.yaml-plus-json
+    codium --install-extension jebbs.plantuml
+    codium --install-extension jock.svg
+    codium --install-extension johnpapa.vscode-peacock
+    codium --install-extension mikestead.dotenv
+    codium --install-extension redhat.vscode-yaml
+else
+    echo -e "${YELLOW}⚠️  'codium' not found; skipping VSCodium extensions.${RESET}"
+fi
 
 # --- Other Configs -------------------------------------------------------------
 echo -e "${BOLD}==================================================================${RESET}"
-echo -e "${YELLOW}Disabling firewall...${RESET}"
 echo -e "${YELLOW}Enabling cups...${RESET}"
 echo -e "${BOLD}==================================================================${RESET}"
-sudo systTemctl disable --now firewalld # Disable firewalld
+# Disabled by default for safety; uncomment only if you intentionally want firewalld off:
+# sudo systemctl disable --now firewalld
 sudo systemctl enable --now cups.service
 
 # --- Aliases -----------------------------------------------------------------
@@ -674,26 +702,29 @@ echo -e "${BOLD}================================================================
 echo -e "${YELLOW}Setting up aliases...${RESET}"
 echo -e "${BOLD}==================================================================${RESET}"
 
-# Append aliases to ~/.bashrc or ~/.zshrc depending on your shell
+# Append aliases to ~/.bashrc or ~/.zshrc depending on your shell (idempotent)
 SHELL_RC="$HOME/.bashrc"
 [[ "$SHELL" == *zsh ]] && SHELL_RC="$HOME/.zshrc"
 
-{
-    echo ""
-    echo "# --- Custom Aliases ---"
-    echo "alias ls='exa --icons --group-directories-first'"
-    echo "alias ll='exa -l --icons --group-directories-first'"
-    echo "alias cat='bat'"
-    echo "alias find='fd'"
-    echo "alias grep='rg'"
-    echo "alias du='dust'"
-    echo "alias df='pydf'"
-    echo "alias top='procs'"
-    echo "alias ping='gping'"
-    echo "alias tree='broot'"
-} >> "$SHELL_RC"
-
-echo -e "${GREEN}✅ Aliases added to $SHELL_RC${RESET}"
+if ! grep -q "# --- Custom Aliases ---" "$SHELL_RC" 2>/dev/null; then
+    {
+        echo ""
+        echo "# --- Custom Aliases ---"
+        echo "alias ls='exa --icons --group-directories-first'"
+        echo "alias ll='exa -l --icons --group-directories-first'"
+        echo "alias cat='bat'"
+        echo "alias find='fd'"
+        echo "alias grep='rg'"
+        echo "alias du='dust'"
+        echo "alias df='pydf'"
+        echo "alias top='procs'"
+        echo "alias ping='gping'"
+        echo "alias tree='broot'"
+    } >> "$SHELL_RC"
+    echo -e "${GREEN}✅ Aliases added to $SHELL_RC${RESET}"
+else
+    echo -e "${YELLOW}ℹ️  Custom aliases already present in $SHELL_RC; skipping.${RESET}"
+fi
 echo -e "${YELLOW}→ Reload your shell or run: source $SHELL_RC${RESET}"
 
 # ==================================================================
@@ -712,3 +743,12 @@ fi
 # ===================================================================
 # reboot
 
+
+
+
+# add - antigravity-ide
+# add - stremio enhanced
+# add - yay gui manager
+# add - artcraft launcher and apps
+# remove libreoffice
+# Choose between colorpaint and krita

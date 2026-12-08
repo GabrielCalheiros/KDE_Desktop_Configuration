@@ -1,0 +1,132 @@
+<?xml version="1.1" encoding="UTF-8"?>
+
+<channel name="xfce4-panel" version="1.0">
+  <property name="configver" type="int" value="2"/>
+  <property name="panels" type="array">
+    <value type="int" value="1"/>
+    <property name="dark-mode" type="bool" value="false"/>
+    <property name="panel-1" type="empty">
+      <property name="position" type="string" value="p=8;x=2320;y=1062"/>
+      <property name="length" type="double" value="100"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="icon-size" type="uint" value="24"/>
+      <property name="size" type="uint" value="46"/>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="10"/>
+        <value type="int" value="4"/>
+        <value type="int" value="3"/>
+        <value type="int" value="1"/>
+        <value type="int" value="12"/>
+        <value type="int" value="13"/>
+        <value type="int" value="14"/>
+        <value type="int" value="6"/>
+        <value type="int" value="8"/>
+      </property>
+      <property name="span-monitors" type="bool" value="false"/>
+      <property name="border-width" type="uint" value="2"/>
+      <property name="nrows" type="uint" value="1"/>
+      <property name="length-adjust" type="bool" value="true"/>
+      <property name="background-style" type="uint" value="0"/>
+      <property name="leave-opacity" type="uint" value="100"/>
+      <property name="enter-opacity" type="uint" value="100"/>
+      <property name="background-rgba" type="array">
+        <value type="double" value="0.066666666666666666"/>
+        <value type="double" value="0.094117647058823542"/>
+        <value type="double" value="0.15294117647058825"/>
+        <value type="double" value="1"/>
+      </property>
+    </property>
+  </property>
+  <property name="plugins" type="empty">
+    <property name="plugin-3" type="string" value="separator">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-6" type="string" value="systray">
+      <property name="square-icons" type="bool" value="false"/>
+      <property name="known-legacy-items" type="array">
+        <value type="string" value="anydesk"/>
+        <value type="string" value="conexão de rede ethernet “conexão cabeada 1” ativa"/>
+        <value type="string" value="miniaplicativo gerenciador de redes"/>
+      </property>
+      <property name="known-items" type="array">
+        <value type="string" value="hydralauncher_status_icon_1"/>
+        <value type="string" value="Stremio"/>
+        <value type="string" value="chrome_status_icon_1"/>
+        <value type="string" value="artcraft-launcher"/>
+        <value type="string" value="TelegramDesktop"/>
+        <value type="string" value="obs"/>
+        <value type="string" value="Antigravity_status_icon_1"/>
+      </property>
+      <property name="single-row" type="bool" value="true"/>
+      <property name="icon-size" type="int" value="22"/>
+    </property>
+    <property name="plugin-8" type="string" value="clock">
+      <property name="mode" type="uint" value="4"/>
+      <property name="show-seconds" type="bool" value="false"/>
+      <property name="flash-separators" type="bool" value="false"/>
+      <property name="show-meridiem" type="bool" value="false"/>
+      <property name="show-inactive" type="bool" value="false"/>
+      <property name="tooltip-format" type="string" value="%x"/>
+      <property name="digital-date-format" type="string" value="%d/%m/%Y"/>
+      <property name="show-week-numbers" type="bool" value="false"/>
+      <property name="digital-layout" type="uint" value="3"/>
+      <property name="digital-time-font" type="string" value="Sans 13"/>
+      <property name="digital-time-format" type="string" value="%R"/>
+    </property>
+    <property name="plugin-10" type="string" value="whiskermenu">
+      <property name="recent" type="array">
+        <value type="string" value="antigravity-ide.desktop"/>
+        <value type="string" value="xfce4-screenshooter.desktop"/>
+        <value type="string" value="org.kde.kate.desktop"/>
+        <value type="string" value="anydesk.desktop"/>
+        <value type="string" value="gparted.desktop"/>
+        <value type="string" value="xfce4-terminal.desktop"/>
+        <value type="string" value="transmission-qt.desktop"/>
+        <value type="string" value="antigravity.desktop"/>
+        <value type="string" value="org.kde.kcalc.desktop"/>
+        <value type="string" value="org.telegram.desktop.desktop"/>
+        <value type="string" value="ai.storyteller.artcraft-launcher.desktop"/>
+        <value type="string" value="xfce-display-settings.desktop"/>
+        <value type="string" value="appimagekit_8c47d414506ee4a1d738594da2dca293-Fantasy_Map_Generator.desktop"/>
+        <value type="string" value="com.ingetrazo.IngeTrazo.desktop"/>
+        <value type="string" value="hydralauncher.desktop"/>
+      </property>
+      <property name="button-icon" type="string" value="/home/gabrielcalheiros/Imagens/start_menu.svg"/>
+      <property name="button-title" type="string" value=" Iniciar     "/>
+      <property name="show-button-title" type="bool" value="true"/>
+      <property name="position-categories-horizontal" type="bool" value="false"/>
+      <property name="position-categories-alternate" type="bool" value="true"/>
+      <property name="position-search-alternate" type="bool" value="false"/>
+      <property name="default-category" type="int" value="1"/>
+      <property name="hover-switch-category" type="bool" value="true"/>
+      <property name="stay-on-focus-out" type="bool" value="false"/>
+      <property name="recent-items-max" type="int" value="15"/>
+      <property name="show-command-shutdown" type="bool" value="true"/>
+      <property name="show-command-lockscreen" type="bool" value="false"/>
+      <property name="show-command-restart" type="bool" value="true"/>
+      <property name="show-command-profile" type="bool" value="true"/>
+      <property name="show-command-logoutuser" type="bool" value="false"/>
+      <property name="show-command-logout" type="bool" value="true"/>
+      <property name="launcher-icon-size" type="int" value="1"/>
+      <property name="menu-height" type="int" value="700"/>
+      <property name="menu-opacity" type="int" value="100"/>
+      <property name="menu-width" type="int" value="557"/>
+      <property name="show-button-icon" type="bool" value="true"/>
+      <property name="launcher-show-description" type="bool" value="true"/>
+      <property name="launcher-show-name" type="bool" value="true"/>
+      <property name="confirm-session-command" type="bool" value="false"/>
+      <property name="view-mode" type="int" value="1"/>
+      <property name="position-commands-alternate" type="bool" value="true"/>
+      <property name="sort-categories" type="bool" value="true"/>
+    </property>
+    <property name="plugin-12" type="string" value="xfce4-clipman-plugin"/>
+    <property name="plugin-13" type="string" value="notification-plugin"/>
+    <property name="plugin-14" type="string" value="pulseaudio">
+      <property name="enable-keyboard-shortcuts" type="bool" value="true"/>
+      <property name="known-players" type="string" value="Brave;brave-browser;Chrome;hydralauncher;org.kde.haruna;org.telegram.desktop;spotify;stremio-enhanced"/>
+    </property>
+    <property name="plugin-4" type="string" value="docklike"/>
+    <property name="plugin-1" type="string" value="separator"/>
+  </property>
+</channel>
