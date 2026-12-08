@@ -6,16 +6,18 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 TARGET_HOME="${TARGET_HOME:-$HOME}"
 DRY_RUN=0
+EXTRA_MONITORS=()
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") [--target-home DIR] [--dry-run]
+Usage: $(basename "$0") [--target-home DIR] [--monitor NAME]... [--dry-run]
 
 Restores portable XFCE/Thunar configs, wallpapers, start menu icon,
 and archived themes/icons/cursors into TARGET_HOME (default: \$HOME).
 
 Options:
   --target-home DIR   Destination home directory (default: \$HOME)
+  --monitor NAME      Add wallpaper mapping for another monitor connector (e.g. eDP-1, DP-1)
   --dry-run           Print actions without modifying files
   -h, --help          Show this help
 EOF
@@ -26,6 +28,11 @@ while [ $# -gt 0 ]; do
         --target-home)
             [ $# -ge 2 ] || { echo "Error: --target-home requires an argument." >&2; exit 1; }
             TARGET_HOME="$2"
+            shift 2
+            ;;
+        --monitor)
+            [ $# -ge 2 ] || { echo "Error: --monitor requires a connector name." >&2; exit 1; }
+            EXTRA_MONITORS+=("$2")
             shift 2
             ;;
         --dry-run)
@@ -85,12 +92,25 @@ for xml_rel in \
     if [ "$DRY_RUN" -eq 1 ]; then
         echo "[dry-run] update /home/gabrielcalheiros/Imagens/ -> $DEST_IMAGES/ in $xml_file"
     elif [ -f "$xml_file" ]; then
-        python3 - "$xml_file" "$DEST_IMAGES" <<'PY'
-import sys
-path, dest_images = sys.argv[1], sys.argv[2].rstrip("/")
+        python3 - "$xml_file" "$DEST_IMAGES" "${EXTRA_MONITORS[@]}" <<'PY'
+import sys, xml.etree.ElementTree as ET
+path, dest_images, extra_monitors = sys.argv[1], sys.argv[2].rstrip("/"), sys.argv[3:]
 with open(path, "r", encoding="utf-8") as f:
     data = f.read()
 data = data.replace("/home/gabrielcalheiros/Imagens/", dest_images + "/")
+if path.endswith("xfce4-desktop.xml") and extra_monitors:
+    root = ET.fromstring(data)
+    screen0 = root.find("./property[@name='backdrop']/property[@name='screen0']")
+    if screen0 is not None:
+        for mon in extra_monitors:
+            prop_name = f"monitor{mon}"
+            if screen0.find(f"./property[@name='{prop_name}']") is None:
+                m_el = ET.SubElement(screen0, "property", {"name": prop_name, "type": "empty"})
+                ws_el = ET.SubElement(m_el, "property", {"name": "workspace0", "type": "empty"})
+                ET.SubElement(ws_el, "property", {"name": "last-image", "type": "string", "value": f"{dest_images}/2434338.jpg"})
+                ET.SubElement(ws_el, "property", {"name": "image-style", "type": "int", "value": "5"})
+        ET.indent(root, space="  ")
+        data = '<?xml version="1.1" encoding="UTF-8"?>\n\n' + ET.tostring(root, encoding="unicode") + "\n"
 with open(path, "w", encoding="utf-8") as f:
     f.write(data)
 PY

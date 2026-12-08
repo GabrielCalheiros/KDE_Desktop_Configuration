@@ -11,7 +11,7 @@ This repository is the source of truth for reproducing my personal computer on a
 | Directory | Purpose |
 |---|---|
 | [`docs/`](docs/) | Consolidated, verified replication, XFCE recovery, script, and troubleshooting guides |
-| [`config/`](config/) | Portable XFCE & Thunar configs (`config/xfce4/`, `config/Thunar/`) and reference system configs (`config/system/`) |
+| [`config/`](config/) | Portable XFCE & Thunar configs (`config/xfce4/`, `config/Thunar/`), user dotfiles (`shell`, `git`, `VSCodium`, `btop`), and reference system configs (`config/system/`) |
 | [`packages/`](packages/) | Automated installer ([`desktop_setup.sh`](packages/desktop_setup.sh)), game list ([`games.txt`](packages/games.txt)), and live package manifests (`packages/manifests/`) |
 | [`scripts/`](scripts/) | Personal utilities for `~/.local/bin/` ([`scripts/bin/`](scripts/bin/)), cleanup/launchers, and sanitized work templates ([`scripts/work-templates/`](scripts/work-templates/)) |
 | [`assets/`](assets/) | Bundled archives: [`icons.zip`](assets/icons.zip), [`assets/themes/`](assets/themes/) (`We10X-black-dark`, `Win10OS-cursors`, `Windows-10-Dark`), [`assets/images/`](assets/images/), and [`o95.wav`](assets/o95.wav) |
@@ -50,9 +50,11 @@ Follow this 12-step order to avoid driver, kernel, or theming conflicts (operati
 2. **EndeavourOS Installation:** Install EndeavourOS (XFCE). If `sudo` fails on a fresh install, verify `systemd-homed` ([Troubleshooting](docs/troubleshooting.md)).
 3. **Kernel Installation (`sudo`):** Install `linux`, `linux-headers`, `linux-lts`, `linux-lts-headers` ([System Replication Guide](docs/system-replication.md#2-kernel-configuration-regular--lts)).
 4. **GRUB Configuration (`sudo`):** Set `GRUB_DEFAULT='SUBMENU_ID>LINUX_LTS_ENTRY_ID'` in `/etc/default/grub` and run `sudo grub-mkconfig -o /boot/grub/grub.cfg` (see `config/system/grub.reference`).
-5. **NVIDIA Driver Installation (`sudo`, hardware-dependent):** For compatible GPUs (e.g., GTX 1050 Ti), install `dkms` + `nvidia-535xx-dkms` stack, apply `config/system/blacklist-nouveau.conf` to `/etc/modprobe.d/`, and verify with `dkms status` and `nvidia-smi`.
-6. **Essential Package Installation (`sudo` / `yay`):** Review and run [`packages/desktop_setup.sh`](packages/desktop_setup.sh) following the 5-tier strategy in [System Replication Guide](docs/system-replication.md#5-package-manifests--restoration-strategy).
-7. **XFCE Configuration, Themes, Icons & Cursors Restoration:** Run [`scripts/restore_xfce.sh`](scripts/restore_xfce.sh) (`--dry-run` first) to restore `config/xfce4/`, `config/Thunar/`, `assets/images/`, and `assets/themes/*.tar.gz`, then install `flat-remix-gtk`.
+5. **NVIDIA / GPU Driver Installation (`sudo`, hardware-dependent):** For GTX 1050 Ti / Pascal, install `dkms` + `nvidia-535xx-dkms` stack and run [`scripts/apply_system_configs.sh`](scripts/apply_system_configs.sh) (`--apply` for Nouveau blacklist); see [System Replication Guide](docs/system-replication.md#31-install-driver-packages-gpu-agnostic-branching) for Turing+ (`nvidia-open-dkms`) or AMD/Intel GPUs.
+6. **Automated Bootstrap (`packages`, `XFCE`, `dotfiles`, `~/.local/bin`):** Run [`scripts/bootstrap.sh`](scripts/bootstrap.sh) (`--dry-run` first, e.g. `./scripts/bootstrap.sh --tier core`) or run the individual steps below:
+   - Packages (`yay`): [`packages/desktop_setup.sh`](packages/desktop_setup.sh) (`--category` / `--all` / `--list-categories`).
+   - XFCE & Themes: [`scripts/restore_xfce.sh`](scripts/restore_xfce.sh) (`--monitor eDP-1` if on a laptop), then install `flat-remix-gtk`.
+   - Dotfiles & Utilities: `config/{shell,git,VSCodium,btop}` and `scripts/bin/*` → `~/.local/bin/`.
 8. **Font Restoration:** Install `noto-fonts` / `ttf-noto-nerd` and (optionally) extract extra fonts from your external `fonts.zip` archive (stored outside Git in `~/Documentos/fonts.zip`) into `~/.local/share/fonts/` followed by `fc-cache -fv`.
 9. **Personal Utility Installation:** Copy [`scripts/bin/`](scripts/bin/) to `~/.local/bin/` and ensure `~/.local/bin` is on `$PATH` ([Scripts & Utilities](docs/scripts-and-utilities.md)).
 10. **Application Setup:** Configure VSCodium extensions (handled by `desktop_setup.sh` when `codium` is installed) and any optional apps from `packages/manifests/`.

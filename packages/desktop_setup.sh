@@ -20,8 +20,84 @@ BLUE='\033[0;34m'
 BOLD='\033[1m'
 RESET='\033[0m'
 
+# --- CLI Arguments -----------------------------------------------------------
+DRY_RUN=0
+SKIP_POST=0
+RUN_ALL=0
+SELECTED_CATEGORIES=()
+ALL_CATEGORIES=(
+    "xfce_and_replication:XFCE & Replication Core"
+    "system_tools:System Tools"
+    "dev:Development"
+    "terminal_monitors:Terminal Monitors"
+    "terminal_tools:Terminal Tools"
+    "text_highlight_replacements:Text Highlight Replacements"
+    "terminal_toys:Terminal Visual Demos & Toys"
+    "network_and_internet:Network and Internet"
+    "fonts:Fonts"
+    "office:Office"
+    "editors:Editors"
+    "media:Media"
+    "graphics:Graphics"
+    "games:Games"
+    "social:Social"
+    "feeds:Feed Readers"
+    "br_localization:BR Localization"
+)
+
+usage() {
+    cat <<EOF
+Usage: $(basename "$0") [OPTIONS]
+
+Options:
+  --category NAME     Install a specific category (repeatable; default: system_tools)
+  --all               Install all categories
+  --list-categories   List available category names and exit
+  --skip-post         Skip Bluetooth, VSCodium extensions, CUPS, and aliases
+  --dry-run           Print actions without installing packages or modifying files
+  -h, --help          Show this help
+EOF
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --category)
+            [ $# -ge 2 ] || { echo "Error: --category requires a name." >&2; exit 1; }
+            SELECTED_CATEGORIES+=("$2")
+            shift 2
+            ;;
+        --all)
+            RUN_ALL=1
+            shift
+            ;;
+        --list-categories)
+            for item in "${ALL_CATEGORIES[@]}"; do
+                echo "  ${item%%:*} — ${item#*:}"
+            done
+            exit 0
+            ;;
+        --skip-post)
+            SKIP_POST=1
+            shift
+            ;;
+        --dry-run)
+            DRY_RUN=1
+            shift
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "Error: unknown option '$1'." >&2
+            usage >&2
+            exit 1
+            ;;
+    esac
+done
+
 # --- Preflight ---------------------------------------------------------------
-if ! command -v yay >/dev/null 2>&1; then
+if [ "$DRY_RUN" -eq 0 ] && ! command -v yay >/dev/null 2>&1; then
     echo -e "${RED}❌ 'yay' is not installed. Install yay before running this script.${RESET}" >&2
     exit 1
 fi
@@ -30,12 +106,18 @@ fi
 SCRIPT_DIR="$(dirname "$(realpath "$0")")"
 INSTALL_LOG="$SCRIPT_DIR/install.log"
 FAILED_LOG="$SCRIPT_DIR/failed.log"
-: > "$INSTALL_LOG"
-: > "$FAILED_LOG"
+if [ "$DRY_RUN" -eq 0 ]; then
+    : > "$INSTALL_LOG"
+    : > "$FAILED_LOG"
+fi
 
 # --- Package Installer -------------------------------------------------------
 install_pkg() {
     local pkg="$1"
+    if [ "$DRY_RUN" -eq 1 ]; then
+        echo "[dry-run] yay -S --noconfirm --needed $pkg"
+        return 0
+    fi
     echo -e "${BLUE}Installing:${RESET} $pkg ..."
 
     yay -S --noconfirm --needed "$pkg" 2>&1 | tee -a "$INSTALL_LOG"
@@ -126,12 +208,10 @@ system_tools=(
     "gnome-disk-utility                    # gnome-disk-utility"
     "baobab                                # baobab"
     "galculator                            # Calculator"
-    "handbrake                             # HandBrake - Video Converter"
     "paru-bin                              # Paru - AUR Helper"
     "cups                                  # cups"
     "hplip                                 # hplip"
     "system-config-printer                 # printer config"
-    "plasma-x11-session                    # plasma x11 session"
     "kvantum                               # para aplicar temas"
     "kvantum-qt5                           # para aplicar temas"
     "marble-maps                           # OpenStreetMap Navigation"
@@ -226,7 +306,6 @@ terminal_tools=(
     "tmux                                   # Terminal Multiplexer"
     "ranger                                 # Navegador de arquivos no terminal"
     "ffmpeg                                 # FFMpeg - Video Converter"
-    "mc                                     # cross-platform orthodox file manager"
 )
 #🖥️ Text Highlight Replacements #################################################################################################################
 text_highlight_replacements=(
@@ -318,7 +397,6 @@ games=(
     "kpat                                   # Offers a selection of solitaire card games"
     "kiriki                                 # An addictive and fun dice game"
     "ksquares                               # A game modeled after the well known pen and paper based game of Dots and Boxes"
-    "nethack                                # A single player dungeon exploration game"
     "exult                                  # A project to recreate Ultima 7 for modern operating systems"
     "kblackbox                              # A game of hide and seek played on a grid of boxes"
     "kolf                                   # A miniature golf game with 2d top-down view"
@@ -334,7 +412,6 @@ games=(
     "kdiamond                               # A single player puzzle game"
     "knetwalk                               # Connect all the terminals to the server, in as few turns as possible"
     "bastet                                 # Bastet - Breakout Clone"
-    "anarch-git                             # Anarch, the suckless FPS game" 
 
 
     ##   "umu-launcher                           # The Unified Launcher for Windows Games on Linux, to run Proton with fixes outside of Steam"
@@ -372,8 +449,6 @@ editors=(
 #👤 Social ##################################################################################################################################
 social=(
    "signal-desktop                 # Signal - XMPP Messager"
-   "discord                        # Discord - All-in-one voice and text chat"
-   "telegram-desktop               # Telegram - Instant Messaging # Search how to install telegram Themes"
 )
 #✍️ Fonts ###################################################################################################################################
 fonts=(
@@ -431,73 +506,28 @@ fonts=(
    "ttf-roboto-mono-nerd # Roboto Mono Nerd Font"
    "ttf-sourcecodepro-nerd # Source Code Pro Nerd Font"
    "gnu-free-fonts # A free family of scalable outline fonts"
-   "noto-fonts # Google Noto TTF fonts"
    "noto-fonts-extra # Google Noto TTF fonts - additional variants"
    "opendesktop-fonts # Chinese TrueType Fonts"
    "otf-aurulent-nerd # Patched font Aurulent Sans Mono from nerd fonts library"
-   "otf-codenewroman-nerd # Patched font Code New Roman from nerd fonts library"
    "otf-comicshanns-nerd # Patched font Comic Sans (Comic Shanns) from nerd fonts library"
    "otf-commit-mono-nerd # Patched font Commit Mono from nerd fonts library"
-   "otf-droid-nerd # Patched font Droid Sans Mono from nerd fonts library"
-   "otf-firamono-nerd # Patched font Fira (Fura) Mono from nerd fonts library"
    "otf-geist-mono-nerd # Patched font Geist Mono from nerd fonts library"
-   "otf-hasklig-nerd # Patched font Hasklig (Hasklug) from nerd fonts library"
-   "otf-hermit-nerd # Patched font Hermit from nerd fonts library"
    "otf-monaspace-nerd # Patched font Monaspace (Monaspice) from nerd fonts library"
-   "otf-opendyslexic-nerd # Patched font OpenDyslexic from nerd fonts library"
-   "otf-overpass-nerd # Patched font Overpass from nerd fonts library"
    "ttf-0xproto-nerd # Patched font 0xProto from nerd fonts library"
-   "ttf-3270-nerd # Patched font IBM 3270 from nerd fonts library"
-   "ttf-agave-nerd # Patched font Agave from nerd fonts library"
-   "ttf-anonymouspro-nerd # Patched font Anonymous Pro (Anonymice) from nerd fonts library"
-   "ttf-bigblueterminal-nerd # Patched font Big Blue Terminal from nerd fonts library"
-   "ttf-bitstream-vera-mono-nerd # Patched font Bitstream Vera Mono from nerd fonts library"
    "ttf-cascadia-code-nerd # Patched font Cascadia Code (Caskaydia) from nerd fonts library"
    "ttf-cascadia-mono-nerd # Patched font Cascadia Mono (Caskaydia) from nerd fonts library"
    "ttf-intone-nerd # Patched font Intone (Intel One) from nerd fonts library"
-   "ttf-iosevka-nerd # Patched font Iosevka from nerd fonts library"
    "ttf-iosevkaterm-nerd # Patched font Iosevka Term from nerd fonts library"
    "ttf-iosevkatermslab-nerd # Patched font Iosevka Term Slab from nerd fonts library"
    "ttf-d2coding-nerd # Patched font D2Coding from nerd fonts library"
-   "ttf-daddytime-mono-nerd # Patched font Daddy Time Mono from nerd fonts library"
-   "ttf-inconsolata-go-nerd # Patched font Inconsolata Go from nerd fonts library"
-   "ttf-inconsolata-lgc-nerd # Patched font Inconsolata LGC from nerd fonts library"
-   "ttf-inconsolata-nerd # Patched font Inconsolata from nerd fonts library"
-   "ttf-dejavu-nerd # Patched font Dejavu Sans Mono from nerd fonts library"
-   "ttf-sharetech-mono-nerd # Patched font Share Tech Mono (Shure Tech Mono) from nerd fonts library"
-   "ttf-roboto-mono-nerd # Patched font Roboto Mono from nerd fonts library"
-   "ttf-space-mono-nerd # Patched font Space Mono from nerd fonts library"
-   "ttf-terminus-nerd # Patched font Terminus (Terminess) from nerd fonts library"
-   "ttf-tinos-nerd # Patched font Tinos from nerd fonts library"
-   "ttf-ubuntu-mono-nerd # Patched font Ubuntu Mono from nerd fonts library"
-   "ttf-ubuntu-nerd # Patched font Ubuntu from nerd fonts library"
-   "ttf-victor-mono-nerd # Patched font Victor Mono from nerd fonts library"
    "ttf-vlgothic # Japanese TrueType fonts from Vine Linux"
-   "ttf-go-nerd # Patched font Go Mono from nerd fonts library"
    "ttf-gohu-nerd # Patched font Gohufont from nerd fonts library"
-   "ttf-hack-nerd # Patched font Hack from nerd fonts library"
-   "ttf-firacode-nerd # Patched font Fira (Fura) Code from nerd fonts library"
-   "ttf-ibmplex-mono-nerd # Patched font IBM Plex Mono (Blex) from nerd fonts library"
-   "ttf-jetbrains-mono-nerd # Patched font JetBrains Mono from nerd fonts library"
-   "ttf-lekton-nerd # Patched font Lekton from nerd fonts library"
    "ttf-envycoder-nerd # Patched font Envy Code R from nerd fonts library"
    "ttf-cascadia-code # A monospaced font by Microsoft that includes programming ligatures"
-   "ttf-cousine-nerd # Patched font Cousine from nerd fonts library"
-   "ttf-profont-nerd # Patched font ProFont from nerd fonts library"
-   "ttf-proggyclean-nerd # Patched font ProggyClean from nerd fonts library"
    "ttf-recursive-nerd # Patched font Recursive Mono (Rec Mono) from nerd fonts library"
-   "ttf-mplus-nerd # Patched font MPlus from nerd fonts library"
    "ttf-nerd-fonts-symbols # High number of extra glyphs from popular 'iconic fonts'"
    "ttf-nerd-fonts-symbols-mono # High number of extra glyphs from popular 'iconic fonts' (monospace)"
-   "ttf-noto-nerd # Patched font Noto from nerd fonts library"
-   "ttf-monoid-nerd # Patched font Monoid from nerd fonts library"
-   "ttf-mononoki-nerd # Patched font Mononoki from nerd fonts library"
    "ttf-martian-mono-nerd # Patched font Martian Mono from nerd fonts library"
-   "ttf-meslo-nerd # Patched font Meslo LG from nerd fonts library"
-   "ttf-monofur-nerd # Patched font Monofur from nerd fonts library"
-   "ttf-lilex-nerd # Patched font Lilex from nerd fonts library"
-   "ttf-heavydata-nerd # Patched font Heavy Data from nerd fonts library"
-   "ttf-iawriter-nerd # Patched font iA Writer (iM Writing) from nerd fonts library"
    "adobe-source-han-sans-cn-fonts # Adobe Source Han Sans Subset OTF - Simplified Chinese OpenType/CFF fonts"
    "adobe-source-han-sans-hk-fonts # Adobe Source Han Sans Subset OTF - Traditional Chinese (Hong Kong) OpenType/CFF fonts"
    "adobe-source-han-sans-jp-fonts # Adobe Source Han Sans Subset OTF - Japanese OpenType/CFF fonts"
@@ -508,16 +538,11 @@ fonts=(
    "adobe-source-han-serif-jp-fonts # Adobe Source Han Serif Subset OTF - Japanese OpenType/CFF fonts"
    "adobe-source-han-serif-kr-fonts # Adobe Source Han Serif Subset OTF - Korean OpenType/CFF fonts"
    "adobe-source-han-serif-tw-fonts # Adobe Source Han Serif Subset OTF - Traditional Chinese (Taiwan) OpenType/CFF fonts"
-   "otf-aurulent-nerd # Patched font Aurulent Sans Mono from nerd fonts library"
-   "otf-codenewroman-nerd # Patched font Code New Roman from nerd fonts library"
-   "otf-comicshanns-nerd # Patched font Comic Sans (Comic Shanns) from nerd fonts library"
-   "otf-commit-mono-nerd # Patched font Commit Mono from nerd fonts library"
    "ttf-roboto # Google's signature family of fonts"
    "ttf-roboto-mono # A monospaced addition to the Roboto type family."
    "ttf-sarasa-gothic # A CJK programming font based on Iosevka and Source Han Sans. (TTC)"
    "ttf-sazanami # Japanese fonts"
    "ttf-scheherazade-new # An Arabic Naskh-style Unicode typeface"
-   "ttf-sourcecodepro-nerd # Patched font Source Code Pro from nerd fonts library"
    "ttf-tibetan-machine # Open-type unicode font for Tibetan"
    "ttf-ubuntu-font-family # Ubuntu font family"
    "ttf-anonymous-pro # A family of four fixed-width fonts designed especially with coding in mind"
@@ -534,15 +559,8 @@ fonts=(
    "ttf-crimson-pro-variable # A professionally produced redesign of Crimson by Jacques Le Bailly (variable weight)"
    "otf-crimson # A font family for book production in the tradition of beautiful oldstyle typefaces"
    "otf-crimson-pro # A professionally produced redesign of Crimson by Jacques Le Bailly (8 fixed weights)"
-   "otf-droid-nerd # Patched font Droid Sans Mono from nerd fonts library"
    "otf-fantasque-sans-mono # Font family with a great monospaced variant for programmers"
-   "otf-firamono-nerd # Patched font Fira (Fura) Mono from nerd fonts library"
    "otf-font-awesome #Iconic font designed for Bootstrap"
-   "otf-geist-mono-nerd # Patched font Geist Mono from nerd fonts library"
-   "otf-hasklig-nerd # Patched font Hasklig (Hasklug) from nerd fonts library"
-   "otf-monaspace-nerd # Patched font Monaspace (Monaspice) from nerd fonts library"
-   "otf-opendyslexic-nerd # Patched font OpenDyslexic from nerd fonts library"
-   "otf-hermit-nerd # Patched font Hermit from nerd fonts library"
    "ttf-font-awesome #Iconic font designed for Bootstrap"
    "ttf-gentium # Font supporting a wide range of Latin- and Cyrillic-based alphabets"
    "ttf-gentium-book # Font supporting a wide range of Latin- and Cyrillic-based alphabets"
@@ -553,11 +571,9 @@ fonts=(
    "otf-libertinus # Fonts based on Linux Libertine/Biolinum, with extended math support"
    "otf-monaspace # An innovative superfamily of fonts for code, by GitHub"
    "otf-overpass # Open source web font family (Open Type Font)"
-   "otf-overpass-nerd # Patched font Overpass from nerd fonts library"
    "otf-ipaexfont # Japanese outline fonts following the tradition of Japanese printing font"
    "otf-ipafont # Japanese outline fonts by Information-technology Promotion Agency, Japan (IPA)"
    "otf-ipamjfont # Japanese outline Mincho fonts implementing IVS compliant with Hanyo-Denshi collection (based on IPAex Mincho# Fonts)"
-   "ttf-liberation-mono-nerd # Patched font Liberation Mono from nerd fonts library"
    "ttf-libertinus # Fonts based on Linux Libertine/Biolinum, with extended math support"
    "ttf-fira-code # Monospaced font with programming ligatures"
    "ttf-fira-mono # Mozilla's monospace typeface designed for Firefox OS"
@@ -587,7 +603,6 @@ fonts=(
    "powerline-fonts # Patched fonts for powerline"
    "python-sphinx-notfound-page # Create a custom 404 page with absolute URLs hardcoded"
    "python-ziafont # Convert TTF/OTF font glyphs to SVG paths"
-   "robotfindskitten # Yet another Zen simulation"
    "toml-bombadil # Adotfile manager with templating"
    "ttf-indic-otf # Indic Opentype Fonts collection"
    "ttf-doulos-sil # Complete support for the International Phonetic Alphabet"
@@ -597,12 +612,10 @@ fonts=(
    "ttf-hannom # Chinese and Vietnamese TrueType fonts"
    "ttf-ibm-plex # IBM Plex Mono, Sans, and Serif"
    "ttf-inconsolata # Monospace font for pretty code listings and for the terminal"
-   "ttf-indic-otf # Indic Opentype Fonts collection"
    "ttf-jetbrains-mono # Typeface for developers, by JetBrains"
    "ttf-linux-libertine # Serif (Libertine) and Sans Serif (Biolinum) OpenType fonts with large Unicode coverage"
    "ttf-linux-libertine-g # Graphite port of Linux Libertine and Linux Biolinum fonts"
    "ttf-montserrat # The Montserrat project - TTF"
-   "ttf-nerd-fonts-symbols-common # High number of extra glyphs from popular 'iconic fonts' (common files)"
    "ttf-nunito # Sans serif font with rounded tips by Vernon Adams"
 )
 
@@ -623,24 +636,33 @@ xfce_and_replication=(
 #  Run Installations
 # ==================================================================
 
-# install_category xfce_and_replication "XFCE & Replication Core"
+if [ "$RUN_ALL" -eq 1 ]; then
+    for item in "${ALL_CATEGORIES[@]}"; do
+        install_category "${item%%:*}" "${item#*:}"
+    done
+elif [ "${#SELECTED_CATEGORIES[@]}" -gt 0 ]; then
+    for req in "${SELECTED_CATEGORIES[@]}"; do
+        found=0
+        for item in "${ALL_CATEGORIES[@]}"; do
+            if [ "${item%%:*}" = "$req" ]; then
+                install_category "$req" "${item#*:}"
+                found=1
+                break
+            fi
+        done
+        if [ "$found" -eq 0 ]; then
+            echo -e "${RED}Error: unknown category '$req'. Use --list-categories.${RESET}" >&2
+            exit 1
+        fi
+    done
+else
+    install_category system_tools "System Tools"
+fi
 
-# install_category dev "Development"
-install_category system_tools "System Tools"
-# install_category terminal_monitors "Terminal Monitors"
-# install_category terminal_tools "Terminal Tools"
-# install_category text_highlight_replacements "Text Highlight Replacements"
-# install_category terminal_toys "Terminal Visual Demos & Toys"
-# install_category network_and_internet "Network and Internet"
-# install_category fonts "Fonts"
-# install_category office "Office"
-# install_category editors "Editors"
-# install_category media "Media"
-# install_category graphics "Graphics"
-# install_category games "Games"
-# install_category social "Social"
-# install_category feeds "Feed Readers"
-# install_category br_localization "BR Localization"
+if [ "$SKIP_POST" -eq 1 ] || [ "$DRY_RUN" -eq 1 ]; then
+    echo -e "${YELLOW}ℹ️  Skipping post-install steps (skip_post=$SKIP_POST, dry_run=$DRY_RUN).${RESET}"
+    exit 0
+fi
 
 # ==================================================================
 #  Post Installations

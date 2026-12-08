@@ -78,15 +78,17 @@ lib32-nvidia-535xx-utils   535.309.01-1
 linux-firmware-nvidia      20261124-1
 ```
 
-### 3.1 Install Driver Packages
+### 3.1 Install Driver Packages (GPU-Agnostic Branching)
 
-Verify GPU compatibility with the 535xx branch first (required for Pascal / GTX 1050 Ti if staying on 535xx):
+Verify the destination GPU (`lspci -k | grep -A 3 -E "VGA|3D"`) before choosing a driver branch:
 
-```bash
-sudo pacman -S dkms nvidia-535xx-dkms nvidia-535xx-utils lib32-nvidia-535xx-utils linux-firmware-nvidia
-```
-
-*(Note: `nvidia-535xx-*` packages may come from the AUR via `yay` depending on current Arch/EndeavourOS repository availability.)*
+- **NVIDIA Pascal / Maxwell (e.g., reference GTX 1050 Ti):**
+  ```bash
+  sudo pacman -S dkms nvidia-535xx-dkms nvidia-535xx-utils lib32-nvidia-535xx-utils linux-firmware-nvidia
+  ```
+  *(Note: `nvidia-535xx-*` packages may come from the AUR via `yay` depending on current Arch/EndeavourOS repository availability.)*
+- **Newer NVIDIA (Turing / GTX 16xx / RTX 20xx+):** prefer `nvidia-open-dkms`, `nvidia-utils`, `lib32-nvidia-utils`, `linux-firmware-nvidia` instead of `535xx`.
+- **AMD / Intel iGPU:** skip `nvidia-*` and Nouveau blacklisting; use `mesa`, `vulkan-radeon` (AMD) or `vulkan-intel` (Intel), and omit `nvidia_drm.modeset=1` from GRUB.
 
 ### 3.2 Blacklist Nouveau
 

@@ -19,14 +19,16 @@ PY
 
 echo "3. Checking JSON validity..."
 jq empty scripts/bin/bible.json
+jq empty config/VSCodium/User/settings.json
 
 echo "4. Checking theme archives..."
 for a in assets/themes/*.tar.gz; do
     tar -tzf "$a" >/dev/null
 done
 
-echo "5. Checking restore_xfce.sh --dry-run..."
+echo "5. Checking restore_xfce.sh and bootstrap.sh --dry-run..."
 scripts/restore_xfce.sh --target-home /tmp/validate_xfce_dryrun --dry-run >/dev/null
+scripts/bootstrap.sh --tier core --target-home /tmp/validate_bootstrap_dryrun --dry-run >/dev/null
 
 echo "6. Checking markdown links..."
 python3 - <<'PY'
