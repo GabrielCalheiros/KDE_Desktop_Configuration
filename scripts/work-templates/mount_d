@@ -1,0 +1,10 @@
+#!/bin/bash
+
+SMB_HOST="${SMB_HOST:-<WINDOWS_HOST_IP>}"
+SMB_USER="${SMB_USER:-<SMB_USERNAME>}"
+
+read -s -p "Senha SMB: " PASS
+echo
+
+sudo mount -t cifs "//${SMB_HOST}/D$" /mnt/windows_d \
+  -o username="$SMB_USER",password="$PASS",vers=3.0,uid=$(id -u),gid=$(id -g),iocharset=utf8

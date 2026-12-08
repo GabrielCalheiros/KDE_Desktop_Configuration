@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROJECT_PATH="${PROJECTS_DIR:-$HOME/Área de trabalho/Projetos}/Business-Intelligence"
+cd "$PROJECT_PATH" || exit 1
+
+if [ ! -f venv/bin/activate ]; then
+    echo "Error: virtualenv not found at '$PROJECT_PATH/venv'." >&2
+    exit 1
+fi
+
+# shellcheck disable=SC1091
+source venv/bin/activate
+exec python run.py

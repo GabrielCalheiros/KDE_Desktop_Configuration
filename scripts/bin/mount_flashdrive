@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DEVICE="${1:-${FLASHDRIVE_DEV:-/dev/sdd1}}"
+MOUNT_DIR="${2:-${FLASHDRIVE_MOUNT:-/mnt/test}}"
+
+if ! command -v ntfs-3g >/dev/null 2>&1; then
+    echo "Error: ntfs-3g is not installed." >&2
+    exit 1
+fi
+
+if [ ! -b "$DEVICE" ]; then
+    echo "Error: block device '$DEVICE' not found. Check 'lsblk' and pass device as argument or FLASHDRIVE_DEV." >&2
+    exit 1
+fi
+
+sudo mkdir -p "$MOUNT_DIR"
+sudo ntfs-3g "$DEVICE" "$MOUNT_DIR"

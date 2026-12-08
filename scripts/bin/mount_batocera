@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BATOCERA_HOST="${BATOCERA_HOST:-192.168.0.4}"
+BATOCERA_SHARE="${BATOCERA_SHARE:-share}"
+BATOCERA_MOUNT="${BATOCERA_MOUNT:-/mnt/batocera}"
+
+if ! command -v mount.cifs >/dev/null 2>&1; then
+    echo "Error: mount.cifs not found (install cifs-utils)." >&2
+    exit 1
+fi
+
+sudo mkdir -p "$BATOCERA_MOUNT"
+sudo mount -t cifs "//${BATOCERA_HOST}/${BATOCERA_SHARE}" "$BATOCERA_MOUNT" \
+  -o "guest,vers=3.0,uid=$(id -u),gid=$(id -g),file_mode=0666,dir_mode=0777"

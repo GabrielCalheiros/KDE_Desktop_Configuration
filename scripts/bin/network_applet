@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v nm-applet >/dev/null 2>&1; then
+    echo "Error: nm-applet not found (install network-manager-applet)." >&2
+    exit 1
+fi
+
+if ! pgrep -x nm-applet >/dev/null 2>&1; then
+    nohup nm-applet >/dev/null 2>&1 &
+fi

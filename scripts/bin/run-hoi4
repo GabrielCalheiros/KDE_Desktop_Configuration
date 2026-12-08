@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export WINEPREFIX="${HOI4_PREFIX:-$HOME/Games/hoi4}"
+export WINEDLLOVERRIDES="winemenubuilder.exe=d"
+export WINEDEBUG=-all
+
+HOI4_EXE="$WINEPREFIX/drive_c/Hearts of Iron IV/dowser.exe"
+
+if ! command -v umu-run >/dev/null 2>&1; then
+    echo "Error: umu-run not found (install umu-launcher)." >&2
+    exit 1
+fi
+
+if [ ! -f "$HOI4_EXE" ]; then
+    echo "Error: HOI4 launcher not found at '$HOI4_EXE'." >&2
+    exit 1
+fi
+
+exec umu-run "$HOI4_EXE"

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BIN_DIR="${1:-${BIN_DIR:-$HOME/.local/bin}}"
+
+if command -v eza >/dev/null 2>&1; then
+    LIST_CMD="eza"
+elif command -v exa >/dev/null 2>&1; then
+    LIST_CMD="exa"
+else
+    echo "Error: neither 'eza' nor 'exa' is installed." >&2
+    exit 1
+fi
+
+echo ""
+echo "Lista de comandos personalizados ($BIN_DIR):"
+echo ""
+"$LIST_CMD" -TlF --icons --all --bytes --header --accessed --modified --no-permissions --no-user --time-style='+%d/%m/%Y %H:%M' "$BIN_DIR"
+echo ""

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
+JSON_FILE="${BIBLE_JSON:-$SCRIPT_DIR/bible.json}"
+
+for cmd in jq shuf kjv vul grb boxes; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        echo "Error: required command '$cmd' not found." >&2
+        exit 1
+    fi
+done
+
+if [ ! -f "$JSON_FILE" ]; then
+    echo "Error: Bible index file not found at '$JSON_FILE'." >&2
+    exit 1
+fi
+
+book=$(jq -r 'keys[]' "$JSON_FILE" | shuf -n1)
+chapter=$(jq -r ".\"$book\".chapters | keys[]" "$JSON_FILE" | shuf -n1)
+verse_count=$(jq -r ".\"$book\".chapters[\"$chapter\"]" "$JSON_FILE")
+verse_num=$(shuf -i1-"$verse_count" -n1)
+
+ref="$book:$chapter:$verse_num"
+
+verse_text=$(kjv "$ref" | tail -n +2)
+verse_vulgata=$(vul "$ref" | tail -n +2)
+verse_septuagint=$(grb "$ref" | tail -n +2)
+
+styles=(
+    columns
+    parchment
+    scroll-akn
+)
+style=$(printf '%s\n' "${styles[@]}" | shuf -n1)
+
+{
+    printf '\n%s\n\n\n' "$ref"
+    printf '%s\n\n' "King James Version:"
+    printf '%s\n\n' "$verse_text"
+    printf '%s\n'
+    printf '%s\n\n' "Vulgata:"
+    printf '%s\n\n' "$verse_vulgata"
+    printf '%s\n'
+    printf '%s\n\n' "Septuagint:"
+    printf '%s\n' "$verse_septuagint"
+} | boxes -d "$style"

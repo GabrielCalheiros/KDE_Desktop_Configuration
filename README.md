@@ -1,51 +1,81 @@
-# KDE_Desktop_Configuration
+# Personal Computer Replication Repository (EndeavourOS + XFCE)
 
-![image](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)
-![image](https://img.shields.io/badge/manjaro-35BF5C?style=for-the-badge&logo=manjaro&logoColor=white)
-![image](https://img.shields.io/badge/Shell_Script-121011?style=for-the-badge&logo=gnu-bash&logoColor=white)
+> **Note:** Despite the historical repository name (`KDE_Desktop_Configuration`), the active desktop environment is **EndeavourOS with XFCE**.
 
-Configuration files for my manjaro cinnamon desktop configurations, fonts instalation, wallpappers, opmls and etc.
+This repository is the source of truth for reproducing my personal computer on a fresh **EndeavourOS** installation—covering system and kernel configuration, NVIDIA drivers, XFCE desktop recovery, themes, fonts, packages, personal utilities (`~/.local/bin/`), and troubleshooting notes.
 
-# After Instalation
+---
 
-If im using EndevourOS (the distro of my choice currentrly), after the installation i should run the following code: <code>systemctl enable systemd-homed</code> For some reason everytime the system is disabled and sudo does not work until i run it. If you are unsure, run <code>systemctl status systemd-homed</code> to check out the status of <strong>systemd-homed</strong>.
+## Repository Structure
 
-# Commands to Remember:
+| Directory | Purpose |
+|---|---|
+| [`docs/`](docs/) | Consolidated, verified replication, XFCE recovery, script, and troubleshooting guides |
+| [`config/`](config/) | Portable XFCE & Thunar configs (`config/xfce4/`, `config/Thunar/`) and reference system configs (`config/system/`) |
+| [`packages/`](packages/) | Automated installer ([`desktop_setup.sh`](packages/desktop_setup.sh)), game list ([`games.txt`](packages/games.txt)), and live package manifests (`packages/manifests/`) |
+| [`scripts/`](scripts/) | Personal utilities for `~/.local/bin/` ([`scripts/bin/`](scripts/bin/)), cleanup/launchers, and sanitized work templates ([`scripts/work-templates/`](scripts/work-templates/)) |
+| [`assets/`](assets/) | Bundled archives: [`fonts.zip`](assets/fonts.zip), [`icons.zip`](assets/icons.zip), [`assets/themes/`](assets/themes/) (`We10X-black-dark`, `Win10OS-cursors`, `Windows-10-Dark`), [`assets/images/`](assets/images/), and [`o95.wav`](assets/o95.wav) |
+| [`notes/`](notes/) | Standalone guides and checklists (UMU/Proton gaming, Android apps, self-hosted server ideas) |
 
-**Update both Official and AUR repositories**: <code>yay -Syu</code>
+---
 
-**Install a package:** <code>sudo pacman -S package_name</code>
+## Target Environment
 
-**Search for packages with Yay:** <code>yay -Ss package_name</code>
+### Verified Current State (December 8, 2026)
 
-**Search for packages with Pacman:** <code>pacman -Ss package_name</code>
+- **OS:** EndeavourOS (Arch Linux `x86_64`, rolling release)
+- **Hardware:** PCWARE `IPMH110G`, Intel Core i5-7400 (AVX2, no AVX-512), NVIDIA GeForce GTX 1050 Ti (`GP107`)
+- **Kernels:** `linux` (`7.3.7.arch1-1`) + `linux-lts` (`6.18.67-1`, currently running) with matching `-headers`
+- **Graphics:** `nvidia-535xx-dkms` (`535.309.01-1`) + `nouveau` blacklisted (`/etc/modprobe.d/blacklist-nouveau.conf`)
+- **OpenEXR:** `openexr 3.5.5-1` installed without `IgnorePkg` (historical `3.5.2-1` hold is no longer active)
+- **Desktop:** XFCE `4.20.2` / XFWM4 `4.20.0` (X11, SDDM)
+  - **GTK Theme:** `Flat-Remix-GTK-Grey-Darkest-Solid` (`flat-remix-gtk`)
+  - **Icon Theme:** `We10X-black-dark`
+  - **Cursor Theme:** `Win10OS-cursors`
+  - **Window Manager Theme:** `Windows-10-Dark`
+  - **Fonts:** `Noto Sans 10` (interface), `NotoSansM Nerd Font Mono 10` (monospace), `Noto Sans Semi-Bold 11` (window titles)
 
-**Install AUR package with Yay:** <code>yay -S package_name</code>
+### Historical / Unverified Notes
 
-## Cleaning Up Your System:
+- **GRUB LTS Default:** The replication goal is to boot `linux-lts` by default via a nested `GRUB_DEFAULT='SUBMENU_ID>LINUX_LTS_ENTRY_ID'` entry. Currently `/etc/default/grub` has `GRUB_DEFAULT='0'`.
+- **Custom Panel CSS:** Historical GTK/Docklike CSS customizations are **intentionally excluded** from automatic restoration.
 
-### Clear Pacman Cache
+---
 
-Pacman keeps a cache of all downloaded packages. Over time, this can consume significant disk space.
+## How to Replicate on a New Machine
 
-**List Pacman Cache** <code>ls /var/cache/pacman/pkg/</code>
+Follow this 12-step order to avoid driver, kernel, or theming conflicts (operations requiring `sudo` are marked):
 
-**Remove Uninstalled Packages from Cache:** <code>sudo pacman -Sc</code>
+1. **Hardware Inspection:** Check CPU (AVX-512 support), GPU model, and monitors (`inxi -Fxxx`).
+2. **EndeavourOS Installation:** Install EndeavourOS (XFCE). If `sudo` fails on a fresh install, verify `systemd-homed` ([Troubleshooting](docs/troubleshooting.md)).
+3. **Kernel Installation (`sudo`):** Install `linux`, `linux-headers`, `linux-lts`, `linux-lts-headers` ([System Replication Guide](docs/system-replication.md#2-kernel-configuration-regular--lts)).
+4. **GRUB Configuration (`sudo`):** Set `GRUB_DEFAULT='SUBMENU_ID>LINUX_LTS_ENTRY_ID'` in `/etc/default/grub` and run `sudo grub-mkconfig -o /boot/grub/grub.cfg` (see `config/system/grub.reference`).
+5. **NVIDIA Driver Installation (`sudo`, hardware-dependent):** For compatible GPUs (e.g., GTX 1050 Ti), install `dkms` + `nvidia-535xx-dkms` stack, apply `config/system/blacklist-nouveau.conf` to `/etc/modprobe.d/`, and verify with `dkms status` and `nvidia-smi`.
+6. **Essential Package Installation (`sudo` / `yay`):** Review and run [`packages/desktop_setup.sh`](packages/desktop_setup.sh) following the 5-tier strategy in [System Replication Guide](docs/system-replication.md#5-package-manifests--restoration-strategy).
+7. **XFCE Configuration, Themes, Icons & Cursors Restoration:** Run [`scripts/restore_xfce.sh`](scripts/restore_xfce.sh) (`--dry-run` first) to restore `config/xfce4/`, `config/Thunar/`, `assets/images/`, and `assets/themes/*.tar.gz`, then install `flat-remix-gtk`.
+8. **Font Restoration:** Install `noto-fonts` / `ttf-noto-nerd` and extract needed fonts from [`assets/fonts.zip`](assets/fonts.zip) into `~/.local/share/fonts/` followed by `fc-cache -fv`.
+9. **Personal Utility Installation:** Copy [`scripts/bin/`](scripts/bin/) to `~/.local/bin/` and ensure `~/.local/bin` is on `$PATH` ([Scripts & Utilities](docs/scripts-and-utilities.md)).
+10. **Application Setup:** Configure VSCodium extensions (handled by `desktop_setup.sh` when `codium` is installed) and any optional apps from `packages/manifests/`.
+11. **Repository Integrity Check:** Run [`scripts/validate_repo.sh`](scripts/validate_repo.sh) to verify scripts, XML/JSON, archives, and docs.
+12. **Final Verification:** Complete the checklist in [System Replication Guide](docs/system-replication.md#6-verification-checklist) (manual verification on target hardware).
 
-Remove All Cached Packages (Use with Caution): <code>sudo pacman -Scc</code>
+---
 
-*This will remove all cached packages and is generally not recommended unless you have limited disk space and are okay with re-downloading packages if needed.*
+## Documentation Index
 
-### Clean Yay Cache
+- [System Replication Guide](docs/system-replication.md) — Hardware, kernels, GRUB, NVIDIA 535xx DKMS, OpenEXR status, packages
+- [XFCE Desktop Recovery Guide](docs/xfce-recovery.md) — Themes, icons, cursors, fonts, panel layout, CSS exclusion policy
+- [Scripts & Personal Utilities](docs/scripts-and-utilities.md) — Catalog of `~/.local/bin/` utilities, dependencies, and work templates
+- [Troubleshooting & Known Issues](docs/troubleshooting.md) — OpenEXR `SIGILL`, `systemd-homed`, DKMS, GRUB
+- **Notes:** [Installing Games with UMU + Proton](notes/Install_Games_With_Hydra.md) | [Android App Checklist](notes/android.md) | [Self-Hosted Server Notes](notes/server.md)
 
-**List Cached AUR Packages:** <code>ls ~/.cache/yay/</code>
+---
 
-### Refresh Mirrorlist
+## Maintenance
 
-Update Mirrors via Terminal: <code>sudo pacman-mirrors --fasttrack</code>
+When changing system configuration on the active machine:
 
-Then, synchronize and update: <code>sudo pacman -Syyu</code>
-
-# Useful Links
-
-- [Ricing Plasma Guide](https://xerolinux.xyz/posts/ricing-plasma/)
+1. Verify live XFCE settings with `xfconf-query -c xsettings -lv` and `xfconf-query -c xfwm4 -lv`, and package versions with `pacman -Q`.
+2. Sync any new or updated personal scripts between `~/.local/bin/` and [`scripts/bin/`](scripts/bin/).
+3. Keep secrets, credentials, internal IPs, and generated `*.log` files out of Git (see [`.gitignore`](.gitignore)).
+4. Update the relevant guide in [`docs/`](docs/) rather than creating duplicate markdown files in the root.

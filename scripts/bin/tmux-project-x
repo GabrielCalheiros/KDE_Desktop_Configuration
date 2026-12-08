@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SESSION="${TMUX_SESSION:-dashboard}"
+WEATHER_LOCATION="${WEATHER_LOCATION:-Maringa,PR}"
+MONITOR_CMD="${DASHBOARD_MONITOR:-btop}"
+EDITOR_CMD="${DASHBOARD_EDITOR:-vis}"
+
+if ! command -v tmux >/dev/null 2>&1; then
+    echo "Error: tmux is not installed." >&2
+    exit 1
+fi
+
+if tmux has-session -t "$SESSION" 2>/dev/null; then
+    exec tmux attach -t "$SESSION"
+fi
+
+tmux new-session -d -s "$SESSION"
+tmux send-keys -t "$SESSION":0.0 "$MONITOR_CMD" C-m
+tmux split-window -h -t "$SESSION":0.0
+tmux split-window -v -t "$SESSION":0.1
+tmux split-window -h -t "$SESSION":0.1
+tmux send-keys -t "$SESSION":0.1 "wttr -t \"$WEATHER_LOCATION\"" C-m
+tmux send-keys -t "$SESSION":0.2 'tty-clock -sBcbf "%d/%m/%y"' C-m
+tmux send-keys -t "$SESSION":0.3 "$EDITOR_CMD" C-m
+tmux select-layout -t "$SESSION" main-vertical
+
+exec tmux attach -t "$SESSION"

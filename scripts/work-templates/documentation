@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROJECT_PATH="${PROJECTS_DIR:-$HOME/Área de trabalho/Projetos}/Documentacao"
+cd "$PROJECT_PATH" || exit 1
+
+exec python -m mkdocs serve -a "${MKDOCS_ADDR:-localhost:8001}"

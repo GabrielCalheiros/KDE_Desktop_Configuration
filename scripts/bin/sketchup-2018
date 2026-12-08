@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+
+# ===== SketchUp 2018 + UMU launcher =====
+
+# Wine prefix
+export WINEPREFIX="${SKETCHUP_PREFIX:-$HOME/Games/sketchup-2018}"
+
+# Force OpenGL path (better visuals for SketchUp)
+export PROTON_USE_WINED3D=1
+export PROTON_NO_ESYNC=1
+export PROTON_NO_FSYNC=1
+
+# DPI / scaling fixes
+export WINEDLLOVERRIDES="winemenubuilder.exe=d"
+export WINEDEBUG=-all
+
+# Mesa / OpenGL quality (safe for AMD & Intel)
+export MESA_GL_VERSION_OVERRIDE=4.5
+export MESA_GLSL_VERSION_OVERRIDE=450
+
+# Prevent fractional scaling artifacts
+export GDK_SCALE=1
+export GDK_DPI_SCALE=1
+
+# (Optional) force X11 if you're on Wayland
+# export QT_QPA_PLATFORM=xcb
+
+# Path to SketchUp
+SKETCHUP_EXE="$WINEPREFIX/drive_c/Program Files/SketchUp/SketchUp 2018/SketchUp.exe"
+
+# Sanity check
+if [ ! -f "$SKETCHUP_EXE" ]; then
+    echo "❌ SketchUp.exe not found!"
+    exit 1
+fi
+
+if ! command -v umu-run >/dev/null 2>&1; then
+    echo "Error: umu-run not found (install umu-launcher)." >&2
+    exit 1
+fi
+
+# Launch
+exec umu-run "$SKETCHUP_EXE"
