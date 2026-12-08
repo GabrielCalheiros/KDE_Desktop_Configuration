@@ -82,7 +82,7 @@ Activate in **XFCE Settings → Appearance → Style**.
 
 ### 3.5 Fonts
 
-- Install `noto-fonts`, `ttf-noto-nerd` (or the `NotoSansM` Nerd Font), and any additional fonts from [assets/fonts.zip](../assets/fonts.zip) into `~/.local/share/fonts/` followed by `fc-cache -fv`.
+- Install `noto-fonts`, `ttf-noto-nerd` (or the `NotoSansM` Nerd Font), and any additional fonts from your external `fonts.zip` archive (stored outside Git in `~/Documentos/fonts.zip` due to GitHub's 100 MB limit) into `~/.local/share/fonts/` followed by `fc-cache -fv`.
 - Select the verified fonts in **XFCE Settings → Appearance → Fonts** and **Window Manager → Style**.
 
 ---

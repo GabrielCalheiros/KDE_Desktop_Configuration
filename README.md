@@ -14,7 +14,7 @@ This repository is the source of truth for reproducing my personal computer on a
 | [`config/`](config/) | Portable XFCE & Thunar configs (`config/xfce4/`, `config/Thunar/`) and reference system configs (`config/system/`) |
 | [`packages/`](packages/) | Automated installer ([`desktop_setup.sh`](packages/desktop_setup.sh)), game list ([`games.txt`](packages/games.txt)), and live package manifests (`packages/manifests/`) |
 | [`scripts/`](scripts/) | Personal utilities for `~/.local/bin/` ([`scripts/bin/`](scripts/bin/)), cleanup/launchers, and sanitized work templates ([`scripts/work-templates/`](scripts/work-templates/)) |
-| [`assets/`](assets/) | Bundled archives: [`fonts.zip`](assets/fonts.zip), [`icons.zip`](assets/icons.zip), [`assets/themes/`](assets/themes/) (`We10X-black-dark`, `Win10OS-cursors`, `Windows-10-Dark`), [`assets/images/`](assets/images/), and [`o95.wav`](assets/o95.wav) |
+| [`assets/`](assets/) | Bundled archives: [`icons.zip`](assets/icons.zip), [`assets/themes/`](assets/themes/) (`We10X-black-dark`, `Win10OS-cursors`, `Windows-10-Dark`), [`assets/images/`](assets/images/), and [`o95.wav`](assets/o95.wav) |
 | [`notes/`](notes/) | Standalone guides and checklists (UMU/Proton gaming, Android apps, self-hosted server ideas) |
 
 ---
@@ -53,7 +53,7 @@ Follow this 12-step order to avoid driver, kernel, or theming conflicts (operati
 5. **NVIDIA Driver Installation (`sudo`, hardware-dependent):** For compatible GPUs (e.g., GTX 1050 Ti), install `dkms` + `nvidia-535xx-dkms` stack, apply `config/system/blacklist-nouveau.conf` to `/etc/modprobe.d/`, and verify with `dkms status` and `nvidia-smi`.
 6. **Essential Package Installation (`sudo` / `yay`):** Review and run [`packages/desktop_setup.sh`](packages/desktop_setup.sh) following the 5-tier strategy in [System Replication Guide](docs/system-replication.md#5-package-manifests--restoration-strategy).
 7. **XFCE Configuration, Themes, Icons & Cursors Restoration:** Run [`scripts/restore_xfce.sh`](scripts/restore_xfce.sh) (`--dry-run` first) to restore `config/xfce4/`, `config/Thunar/`, `assets/images/`, and `assets/themes/*.tar.gz`, then install `flat-remix-gtk`.
-8. **Font Restoration:** Install `noto-fonts` / `ttf-noto-nerd` and extract needed fonts from [`assets/fonts.zip`](assets/fonts.zip) into `~/.local/share/fonts/` followed by `fc-cache -fv`.
+8. **Font Restoration:** Install `noto-fonts` / `ttf-noto-nerd` and (optionally) extract extra fonts from your external `fonts.zip` archive (stored outside Git in `~/Documentos/fonts.zip`) into `~/.local/share/fonts/` followed by `fc-cache -fv`.
 9. **Personal Utility Installation:** Copy [`scripts/bin/`](scripts/bin/) to `~/.local/bin/` and ensure `~/.local/bin` is on `$PATH` ([Scripts & Utilities](docs/scripts-and-utilities.md)).
 10. **Application Setup:** Configure VSCodium extensions (handled by `desktop_setup.sh` when `codium` is installed) and any optional apps from `packages/manifests/`.
 11. **Repository Integrity Check:** Run [`scripts/validate_repo.sh`](scripts/validate_repo.sh) to verify scripts, XML/JSON, archives, and docs.
