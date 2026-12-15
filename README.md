@@ -69,6 +69,7 @@ Follow this 12-step order to avoid driver, kernel, or theming conflicts (operati
 - [XFCE Desktop Recovery Guide](docs/xfce-recovery.md) — Themes, icons, cursors, fonts, panel layout, CSS exclusion policy
 - [Scripts & Personal Utilities](docs/scripts-and-utilities.md) — Catalog of `~/.local/bin/` utilities, dependencies, and work templates
 - [Troubleshooting & Known Issues](docs/troubleshooting.md) — OpenEXR `SIGILL`, `systemd-homed`, DKMS, GRUB
+- [Git Multi-Repository Workflow](docs/git-multi-repository-workflow.md) — Syncing `~/Documentos/` via `00_GESTAO_PROJETOS/scripts/` (pull/push, PAT `.env`, logs, systemd user setup)
 - **Notes:** [Installing Games with UMU + Proton](notes/Install_Games_With_Hydra.md) | [Android App Checklist](notes/android.md) | [Self-Hosted Server Notes](notes/server.md)
 
 ---

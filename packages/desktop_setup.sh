@@ -429,7 +429,7 @@ terminal_toys=(
    "oneko                                  # A cat that chases around your cursor"
    "tty-clock                              # Digital clock in ncurses"
    "bb                                     # AA-lib demo (oldschool graphics)"
-   "wttr.in                                # Curl-based weather display"
+   "wttr.bin                                # Curl-based weather display"
    "nyancat                                # Nyan Cat animation"
    "terminal-rain-lightning                # terminal rain lightning"
 )

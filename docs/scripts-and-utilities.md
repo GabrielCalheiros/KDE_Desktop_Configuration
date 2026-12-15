@@ -34,7 +34,7 @@ cp -p scripts/bin/* ~/.local/bin/
 | `apply_system_configs.sh` | Applies `blacklist-nouveau.conf` (`--apply` + `sudo`) and prints GRUB guidance (dry-run by default) | `sudo` (only with `--apply`) |
 | `restore_xfce.sh` | Restores portable XFCE/Thunar configs, `assets/images/`, and `assets/themes/*.tar.gz` to `$HOME` (supports `--target-home`, `--monitor`, and `--dry-run`) | `tar`, `python3` |
 | `validate_repo.sh` | Runs syntax (`bash -n`), XML, JSON, tarball, `restore_xfce.sh`/`bootstrap.sh` dry-run, and markdown link checks | `bash`, `python3`, `jq`, `tar` |
-| `clear_system.sh` | Cleans orphaned packages (`paru`, `pacman`), `paccache`, Cargo/npm caches, coredumps, `journalctl`, and trash | Requires `paru`, `pacman-contrib` (`paccache`), `gio`; **destructive cache cleanup** — review before running |
+| `clear_system.sh` | Cleans orphaned packages, `paccache` (`-ruk0` + `-rk2`), `yay`/`paru`, `pip`, Cargo/npm, coredumps, `journalctl`, and trash (supports `--keep-versions N` and `--dry-run`) | `pacman-contrib` (`paccache`), `yay`/`paru`, `pip`, `gio` (each guarded) |
 | `saved_open_for_work.sh` | Opens Brazilian job-search boards in Brave (`--incognito`) on Linux | Requires `brave` |
 | `saved_open_for_work.bat` | Windows equivalent of `saved_open_for_work.sh` | Windows + Brave |
 
